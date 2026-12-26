@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Notebooks in your research, please cite it using the metadata below."
+type: software
+title: "Notebooks: one board for tasks on any platform"
+authors:
+  - family-names: Street
+    given-names: Bowen
+url: "https://notebooks.urakiny.workers.dev"
+repository-code: "https://github.com/Aisuko/notebooks"
+license: Apache-2.0
+version: 0.1.2
+date-released: "2026-12-26"
