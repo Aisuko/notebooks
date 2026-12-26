@@ -1,0 +1,42 @@
+name: Release
+# The only workflow: publishing a GitHub release deploys the release tag to Cloudflare Workers, after
+# applying new D1 migrations (the token needs D1 Edit). Pushes and merges to main don't deploy or run
+# checks; checks run in the local pre-commit hook. Pull requests get preview URLs from Workers Builds.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://notebooks.urakiny.workers.dev
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Check the size budget
+        run: pnpm budget
+      - name: Apply D1 migrations
+        run: pnpm exec wrangler d1 migrations apply notebooks --remote
+      - name: Deploy
+        run: pnpm exec wrangler deploy

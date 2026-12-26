@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The theme, before the first paint, so dark mode never flashes white. -->
+    <script>
+      try {
+        var t = localStorage.getItem("nb-theme"), m = t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"
+        document.documentElement.dataset.mode = m
+        document.documentElement.style.colorScheme = m
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="%sveltekit.assets%/fonts/b612-400.woff2" as="font" type="font/woff2" crossorigin />
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

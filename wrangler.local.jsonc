@@ -1,0 +1,12 @@
+// `pnpm dev` and the tests: a local D1 and KV with guest sign-in. Never deployed.
+{
+  "name": "notebooks-local",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": "./build", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page", "run_worker_first": ["/*", "!/_app/*", "!/fonts/*", "!/favicon.svg", "!/home.js"] },
+  "vars": { "PREVIEW": "1", "SESSION_SECRET": "local-only-not-a-secret" },
+  "d1_databases": [{ "binding": "DB", "database_name": "notebooks-preview", "database_id": "local", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local" }],
+  "triggers": { "crons": ["* * * * *"] }
+}
