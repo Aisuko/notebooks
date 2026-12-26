@@ -31,12 +31,15 @@ export async function readSession(secret: string, value: string | undefined, now
   }
 }
 
-/** Whether this account may use Notebooks. Preview guests (negative IDs) exist only on previews and local dev. */
-export const allowed = (env: Env, id: number) =>
-  id < 0 ? !!env.PREVIEW : (env.ALLOWED_GITHUB_IDS ?? "").split(",").some((s) => s.trim() === String(id))
+/** Guest sign-in is for local dev, and previews that have no GitHub OAuth App of their own. */
+export const guests = (env: Env) => !!env.PREVIEW && !env.GITHUB_CLIENT_ID
 
-/** Previews have no secret store of their own; their sessions are guests with nothing to protect. */
-export const secretOf = (env: Env) => env.SESSION_SECRET || (env.PREVIEW ? "preview-guests-only" : "")
+/** Whether this account may use Notebooks. Guests have negative IDs. */
+export const allowed = (env: Env, id: number) =>
+  id < 0 ? guests(env) : (env.ALLOWED_GITHUB_IDS ?? "").split(",").some((s) => s.trim() === String(id))
+
+/** Guest sessions have nothing to protect. */
+export const secretOf = (env: Env) => env.SESSION_SECRET || (guests(env) ? "preview-guests-only" : "")
 
 /** The signed-in user. The list is checked on every request, so removing an ID ends its sessions. */
 export async function currentUser(req: Request, env: Env) {
@@ -52,6 +55,7 @@ async function signIn(env: Env, u: User & { name: string | null; avatar: string 
   await env.DB.prepare("INSERT INTO users (id, login, name, avatar) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET login = ?2, name = ?3, avatar = ?4")
     .bind(u.id, u.login, u.name, u.avatar)
     .run()
+  if (env.SAMPLE_ONLY) await seed(env.DB, u.id)
   return redirect(next, cookie("c", await makeSession(secretOf(env), u), 30 * DAY), ...cookies)
 }
 
@@ -61,11 +65,11 @@ export async function auth(req: Request, url: URL, env: Env) {
     return redirect("/", cookie("c", "", 0))
   }
   const next = safeNext(url.searchParams.get("next"))
-  if (env.PREVIEW && url.pathname === "/auth/login") {
+  if (guests(env) && url.pathname === "/auth/login") {
     if (await currentUser(req, env)) return redirect(next)
     const id = -1 - crypto.getRandomValues(new Uint32Array(1))[0]
     const res = await signIn(env, { id, login: "guest", name: "Preview guest", avatar: null }, next)
-    await seed(env.DB, id)
+    if (!env.SAMPLE_ONLY) await seed(env.DB, id)
     return res
   }
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.SESSION_SECRET) return new Response("GitHub sign-in is not set up yet.", { status: 503 })
