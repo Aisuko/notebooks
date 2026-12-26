@@ -105,14 +105,14 @@ test("settings, theme and a narrow screen", async ({ page }) => {
 })
 
 test("an AI tool signs in with OAuth, uses the tools and sees only its owner's tasks", async ({ page, request, baseURL }) => {
-  await signIn(page)
   const challenge = await request.post("/mcp", { data: {} })
   expect(challenge.headers()["www-authenticate"]).toContain("resource_metadata")
   const redirect = "http://localhost:9999/callback"
   const client = await request.post("/oauth/register", { data: { client_name: "claude-code (notebooks)", redirect_uris: [redirect], token_endpoint_auth_method: "none" } }).then((r) => r.json())
   const verifier = randomBytes(32).toString("base64url")
   const q = new URLSearchParams({ response_type: "code", client_id: client.client_id, redirect_uri: redirect, state: "s", scope: "tasks", code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256", resource: `${baseURL}/mcp` })
-  await page.goto(`/authorize?${q}`)
+  // Signed out, and with the addresses left unencoded: sign-in still comes back to the approval page.
+  await page.goto(`/authorize?${q.toString().replace(/%3A/g, ":").replace(/%2F/g, "/")}`)
   await expect(page.getByRole("heading")).toContainText("claude-code")
   // Nothing listens on the tool's address here; the request to it carries the code.
   const back = page.waitForRequest((r) => r.url().startsWith(redirect))

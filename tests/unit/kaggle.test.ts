@@ -64,6 +64,9 @@ it("stores tokens encrypted", async () => {
 
 it("lets nobody in without the list, and only redirects within the site", async () => {
   expect(safeNext("/tasks/abc?from=1")).toBe("/tasks/abc?from=1")
+  // AI tools don't all encode the addresses inside their sign-in request.
+  const raw = "/authorize?redirect_uri=http://localhost:9999/callback&resource=https://x/mcp&state=a*b"
+  expect(safeNext(raw)).toBe(raw)
   for (const bad of ["//evil.example", "https://evil.example", "/\\evil.example", null]) expect(safeNext(bad)).toBe("/tasks")
   const url = new URL("https://x/auth/logout")
   const res = await auth(new Request(url, { method: "POST", headers: { Origin: "https://evil.example" } }), url, env())

@@ -49,7 +49,7 @@ export async function currentUser(req: Request, env: Env) {
 }
 
 /** Only a path on this site, never another host. */
-export const safeNext = (next: string | null | undefined) => (next && /^\/(?![/\\])[\w\-./?=&%+~]*$/.test(next) ? next : "/tasks")
+export const safeNext = (next: string | null | undefined) => (next && /^\/(?![/\\])[\w\-./?=&%+~:@!$'()*,;]*$/.test(next) ? next : "/tasks")
 
 async function signIn(env: Env, u: User & { name: string | null; avatar: string | null }, next: string, ...cookies: string[]) {
   await env.DB.prepare("INSERT INTO users (id, login, name, avatar) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET login = ?2, name = ?3, avatar = ?4")

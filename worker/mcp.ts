@@ -16,7 +16,7 @@ const iso = (t: number | null) => (t ? new Date(t).toISOString() : null)
 const summary = (t: Task) => ({ id: t.id, name: t.name, status: t.status, sent_by: t.from, platform: t.platform, machine: t.machine, sent_at: iso(t.sent), started_at: iso(t.start), ended_at: iso(t.end), result: t.line })
 
 export function server(env: Env, { userId, client }: Props) {
-  const s = new McpServer({ name: "notebooks", version: "0.1.0" })
+  const s = new McpServer({ name: "notebooks", version: "0.1.1" })
   const id = z.object({ id: z.string().max(20).describe("Task id") })
   const task = async (taskId: string) => {
     await sync(env, userId)
