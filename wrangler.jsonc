@@ -2,7 +2,8 @@
 // for sign-in, GraphQL, downloads and the MCP server, with data in D1 and OAuth grants in KV.
 // Production: publishing a GitHub release runs .github/workflows/release.yml.
 // Pull requests: Workers Builds uploads a preview version for each push (`previews`), with its own
-// database and guest sign-in, because the GitHub OAuth App only calls back to production.
+// database, sample tasks and guest sign-in (the GitHub OAuth App only calls back to production). They never
+// reach a platform.
 // Secrets (wrangler secret put): GITHUB_CLIENT_SECRET, SESSION_SECRET, ENCRYPTION_KEY, ALLOWED_GITHUB_IDS.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -11,16 +12,16 @@
   "compatibility_date": "2026-12-20",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": "./build", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page", "run_worker_first": ["/*", "!/_app/*", "!/fonts/*", "!/favicon.svg", "!/home.js"] },
-  "vars": { "GITHUB_CLIENT_ID": "" },
-  "d1_databases": [{ "binding": "DB", "database_name": "notebooks", "database_id": "TODO", "migrations_dir": "migrations" }],
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "TODO" }],
+  "vars": { "GITHUB_CLIENT_ID": "Ov23lifCzIdZDkEztjHa" },
+  "d1_databases": [{ "binding": "DB", "database_name": "notebooks", "database_id": "5c38ece9-d57b-40c4-930b-6707c80f724c", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "e5b65e57d1b740f093beeefe11728490" }],
   // Follows unfinished tasks while no page is open.
   "triggers": { "crons": ["* * * * *"] },
   "workers_dev": true,
   "preview_urls": true,
   "previews": {
-    "vars": { "PREVIEW": "1" },
-    "d1_databases": [{ "binding": "DB", "database_name": "notebooks-preview", "database_id": "TODO" }],
-    "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "TODO" }]
+    "vars": { "PREVIEW": "1", "SAMPLE_ONLY": "1" },
+    "d1_databases": [{ "binding": "DB", "database_name": "notebooks-preview", "database_id": "f69ad619-b6ad-461d-b314-37dbd64f54e5" }],
+    "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "dfc0fd6960f04415a8d5b6f6c4f41a28" }]
   }
 }

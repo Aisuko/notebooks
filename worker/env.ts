@@ -21,5 +21,7 @@ export type Env = {
   ALLOWED_GITHUB_IDS?: string
   /** Set only on PR previews and local dev: guest sign-in and sample tasks. */
   PREVIEW?: string
+  /** Set only on PR previews: sample data only, no platform can be connected. */
+  SAMPLE_ONLY?: string
 }
 export type User = { id: number; login: string }

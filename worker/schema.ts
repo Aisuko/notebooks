@@ -82,6 +82,7 @@ export const schema = createSchema<Ctx>({
       connect: (_: unknown, a: { platform: string; token?: string; url: string }, c: Ctx) =>
         said(async () => {
           const user = need(c)
+          if (c.env.SAMPLE_ONLY) throw new Refused("This preview only shows sample data, so it can't connect a platform.")
           if (a.platform !== "Kaggle") throw new Refused("That platform is not supported.")
           const url = checkUrl(a.url.trim())
           const token = a.token?.trim()
