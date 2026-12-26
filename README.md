@@ -46,7 +46,7 @@ The pages are SvelteKit ([src/](src/)), built to static files; the homepage is p
 
 ## Deploy
 
-- **Pull requests:** Cloudflare Workers Builds posts a preview URL. Previews use the `notebooks-preview` database, sign you in as a guest and show sample tasks; they can't connect a platform. A preview goes away when its branch is deleted, which happens on merge. Cron triggers don't run there; open pages do the checking.
+- **Pull requests:** Cloudflare Workers Builds posts a preview URL. Previews use the `notebooks-preview` database and show sample tasks; they can't connect a platform. Only allowed accounts can sign in, through a second OAuth App whose callback is `https://urakiny.workers.dev/auth/callback` with wildcard matching on; its client secret and `ALLOWED_GITHUB_IDS` go in with `wrangler preview base-config secret put`. A preview goes away when its branch is deleted, which happens on merge. Cron triggers don't run there; open pages do the checking.
 - **Production:** publish a GitHub release. [release.yml](.github/workflows/release.yml) deploys it.
 
 Set up on Cloudflare:

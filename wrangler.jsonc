@@ -2,8 +2,8 @@
 // for sign-in, GraphQL, downloads and the MCP server, with data in D1 and OAuth grants in KV.
 // Production: publishing a GitHub release runs .github/workflows/release.yml.
 // Pull requests: Workers Builds uploads a preview version for each push (`previews`), with its own
-// database, sample tasks and guest sign-in (the GitHub OAuth App only calls back to production). They never
-// reach a platform.
+// database and sample tasks, and never reach a platform. They sign in through their own GitHub OAuth App
+// (callback https://urakiny.workers.dev/auth/callback, wildcard matching on), with the same allow list.
 // Secrets (wrangler secret put): GITHUB_CLIENT_SECRET, SESSION_SECRET, ENCRYPTION_KEY, ALLOWED_GITHUB_IDS.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -20,7 +20,7 @@
   "workers_dev": true,
   "preview_urls": true,
   "previews": {
-    "vars": { "PREVIEW": "1", "SAMPLE_ONLY": "1" },
+    "vars": { "PREVIEW": "1", "SAMPLE_ONLY": "1", "GITHUB_CLIENT_ID": "Ov23li6XukDvGuosA1I0" },
     "d1_databases": [{ "binding": "DB", "database_name": "notebooks-preview", "database_id": "f69ad619-b6ad-461d-b314-37dbd64f54e5" }],
     "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "dfc0fd6960f04415a8d5b6f6c4f41a28" }]
   }
