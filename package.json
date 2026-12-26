@@ -1,0 +1,47 @@
+{
+  "name": "notebooks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "license": "Apache-2.0",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "vite build && wrangler d1 migrations apply notebooks-preview --local --env-file /dev/null -c wrangler.local.jsonc && wrangler dev -c wrangler.local.jsonc --port 3000 --ip 0.0.0.0",
+    "build": "vite build",
+    "lint": "eslint",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test",
+    "budget": "node scripts/check-budget.mjs"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "9.39.4",
+    "@playwright/test": "1.64.1",
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "^24.19.5",
+    "eslint": "9.39.4",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "16.4.0",
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.60.1",
+    "vite": "8.4.2",
+    "vitest": "5.1.0",
+    "wrangler": "4.172.1"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "graphql": "^16.15.0",
+    "graphql-yoga": "^6.2.1",
+    "zod": "^4.6.6"
+  }
+}

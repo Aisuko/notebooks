@@ -1,0 +1,7 @@
+#!/bin/sh
+# Local checks before every commit (turned on by `pnpm install`, see "prepare" in package.json).
+# CI doesn't run them: pull requests only get a Cloudflare preview deploy.
+set -e
+pnpm check
+pnpm lint
+pnpm test

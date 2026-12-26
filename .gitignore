@@ -1,0 +1,13 @@
+reference/
+node_modules/
+.pnpm-store
+build/
+.svelte-kit/
+.wrangler/
+.dev.vars*
+.env
+.env.*
+test-results/
+playwright-report/
+*.log
+node_modules/
