@@ -97,6 +97,6 @@ export async function auth(req: Request, url: URL, env: Env) {
   if (!gh.ok || !u.id) return fail()
   const clear = [cookie("cs", "", 0, "/auth"), cookie("cn", "", 0, "/auth")]
   // Nothing is stored about an account that is not on the list.
-  if (!allowed(env, u.id)) return new Response("This GitHub account can't use Notebooks.", { status: 403 })
+  if (!allowed(env, u.id)) return new Response("This GitHub account not in the invitation list", { status: 403 })
   return signIn(env, { id: u.id, login: u.login, name: u.name, avatar: u.avatar_url }, safeNext(decodeURIComponent(getCookie(req, "cn") ?? "")), ...clear)
 }
