@@ -9,6 +9,7 @@ import { download } from "./files"
 import { handleMcp, type Props } from "./mcp"
 import { sync } from "./run"
 import { schema, type Ctx } from "./schema"
+import { limited, secure } from "./security"
 
 const yoga = createYoga<Ctx>({ schema, graphiql: false, landingPage: false, cors: false, batching: false })
 
@@ -72,7 +73,12 @@ const provider = (origin: string) =>
 type ExecutionCtx = Parameters<ReturnType<typeof provider>["fetch"]>[2]
 
 export default {
-  fetch: (req: Request, env: Env, ctx: ExecutionCtx) => provider(new URL(req.url).origin).fetch(req, env, ctx),
+  async fetch(req: Request, env: Env, ctx: ExecutionCtx) {
+    const url = new URL(req.url)
+    // Anyone may register an MCP client, so each address gets only so many tries.
+    const over = url.pathname === "/oauth/register" && req.method === "POST" ? await limited(env.AUTH_LIMIT, req) : null
+    return secure(over ?? (await provider(url.origin).fetch(req, env, ctx)))
+  },
   // Every minute (wrangler.jsonc): follow unfinished tasks while nobody is looking.
   scheduled: (_: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) => ctx.waitUntil(sync(env)),
 }

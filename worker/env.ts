@@ -15,6 +15,8 @@ export type Env = {
   GITHUB_CLIENT_ID?: string
   GITHUB_CLIENT_SECRET?: string
   SESSION_SECRET?: string
+  /** Cloudflare rate limiter (wrangler.jsonc). Absent in unit tests. */
+  AUTH_LIMIT?: import("./security").Limiter
   /** Encrypts platform tokens before they are stored. */
   ENCRYPTION_KEY?: string
   /** Comma-separated numeric GitHub IDs allowed to sign in. Empty or unset: nobody can. */
