@@ -17,9 +17,14 @@
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "e5b65e57d1b740f093beeefe11728490" }],
   // Follows unfinished tasks while no page is open.
   "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  // Sign-in requests per address. Previews count apart, in their own namespace.
+  "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "4221", "simple": { "limit": 10, "period": 60 } }],
   "workers_dev": true,
   "preview_urls": true,
   "previews": {
+    "observability": { "enabled": true },
+    "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "4222", "simple": { "limit": 10, "period": 60 } }],
     "vars": { "PREVIEW": "1", "SAMPLE_ONLY": "1", "GITHUB_CLIENT_ID": "Ov23li6XukDvGuosA1I0" },
     "d1_databases": [{ "binding": "DB", "database_name": "notebooks-preview", "database_id": "f69ad619-b6ad-461d-b314-37dbd64f54e5" }],
     "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "dfc0fd6960f04415a8d5b6f6c4f41a28" }]
